@@ -2,7 +2,7 @@
 FROM scratch AS dex-auth-source
 ADD https://github.com/eeekcct/hermes-dex-auth-plugin.git#b6ddc1e89e3fe15dee8a0f90f9455637080d99d2 /src/
 
-FROM nousresearch/hermes-agent:v0.23.2@sha256:d6746a084e9341baada483e3d6210444d3c1aeb7c130f0915150065fb2851459
+FROM nousresearch/hermes-agent:v0.23.6-desktop@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9
 
 USER root
 WORKDIR /opt/hermes
@@ -14,7 +14,7 @@ ARG GH_ARM64_VERSION=v2.103.3
 ARG GH_ARM64_SHA256=ee32df2323c8847f5fac6cb6b4b69ca75828e9329a8f22f677021f7b3306ce63
 
 RUN apt-get -o Acquire::Retries=3 update \
- && apt-get -o Acquire::Retries=3 install -y --no-install-recommends libopus0 \
+ && apt-get -o Acquire::Retries=3 install -y --no-install-recommends libopus0 libxi6 \
  && rm -rf /var/lib/apt/lists/*
 
 # Use GitHub's release binary rather than a third-party CLI image.
@@ -50,7 +50,7 @@ RUN /usr/local/libexec/build-hermes-dependencies
 
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.source="https://github.com/eeekcct/hermes-agent-image" \
-      org.opencontainers.image.description="Hermes Agent with GitHub CLI, Opus, Edge TTS, local Whisper STT and Dex dashboard authentication" \
+      org.opencontainers.image.description="Hermes Agent with Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper STT and Dex dashboard authentication" \
       org.opencontainers.image.revision="${VCS_REF}"
 
 # Keep the upstream root entrypoint: it prepares the volume and drops privileges

@@ -16,8 +16,17 @@ rm -f /opt/hermes/manifest.json
     --out /opt/hermes/.venv \
     --no-install-project --sealed --record-selection \
     --extra all --extra messaging --extra otlp --extra anthropic --extra bedrock \
-    --extra azure-identity --extra matrix --extra google-chat --extra fal \
+    --extra azure-identity --extra matrix --extra matrix-e2ee --extra google-chat --extra fal \
     --extra documents --extra edge-tts --extra stt-whisper
+
+# Use the upstream PM pin and record the install outside the /opt/data mount.
+/opt/hermes/.venv/bin/python - <<'PY'
+from pathlib import Path
+from pm.build_operations import prepare_tools
+from pm.store import current_target
+
+prepare_tools(["cua-driver"], out=Path("/opt/hermes/tools"), target=current_target())
+PY
 
 # Recreate the same payload manifest and launchers as the upstream Dockerfile.
 # The recorded baseline includes Edge TTS and Whisper STT, including after future PM syncs.
