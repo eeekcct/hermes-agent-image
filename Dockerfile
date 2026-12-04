@@ -2,6 +2,10 @@
 FROM scratch AS dex-auth-source
 ADD https://github.com/eeekcct/hermes-dex-auth-plugin.git#b6ddc1e89e3fe15dee8a0f90f9455637080d99d2 /src/
 
+FROM scratch AS advanced-delegation-source
+# Match Hermes v0.23.6's reviewed catalog pin (Advanced Delegation 1.2.0).
+ADD https://github.com/NousResearch/hermes-official-plugins.git#610da681bc9d1ce86b7ce600ace33d3e614d09c9:advanced-delegation /src/
+
 FROM nousresearch/hermes-agent:v0.23.6-desktop@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9
 
 USER root
@@ -46,6 +50,10 @@ RUN set -eu; \
 COPY --chmod=0755 scripts/build-dependencies.sh /usr/local/libexec/build-hermes-dependencies
 COPY --from=dex-auth-source /src/src/hermes_dex_auth_plugin/ /opt/hermes/plugins/dashboard_auth/dex-auth/
 COPY --from=dex-auth-source /src/plugin.yaml /opt/hermes/plugins/dashboard_auth/dex-auth/plugin.yaml
+# Ship the delegation runtime and skill only. The dashboard discovers bundled
+# preset API routes independently of the plugin enable list.
+COPY --from=advanced-delegation-source /src/LICENSE /src/plugin.yaml /src/*.py /opt/hermes/plugins/advanced-delegation/
+COPY --from=advanced-delegation-source /src/skills/ /opt/hermes/plugins/advanced-delegation/skills/
 RUN /usr/local/libexec/build-hermes-dependencies
 
 ARG VCS_REF=unknown
