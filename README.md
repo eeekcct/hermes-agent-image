@@ -116,6 +116,13 @@ The [Dex dashboard auth plugin](https://github.com/eeekcct/hermes-dex-auth-plugi
 Configure `dashboard.oauth.dex` in your Hermes configuration to activate it.
 For a confidential Dex client, supply `HERMES_DEX_CLIENT_SECRET` at runtime.
 
+Advanced Delegation's runtime and skill are bundled at the reviewed Hermes catalog pin.
+The dashboard preset API is deliberately not bundled; use declarative configuration
+for a GitOps deployment. The runtime is opt-in:
+add `advanced-delegation` to `plugins.enabled` and set up the desired
+`delegation.backend` and `delegation.backends` in the deployed configuration.
+Do not select `model_map` on an older image that lacks the plugin.
+
 Whisper model files are downloaded on first use and are not bundled in the image.
 
 Bot Screen uses the upstream `-desktop` base (TigerVNC/Xfce). The image
