@@ -1,6 +1,6 @@
 # hermes-agent-image
 
-A Hermes Agent container image with GitHub CLI, Opus, Edge TTS, local Whisper speech recognition, and Dex dashboard authentication.
+A Hermes Agent container image with Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper speech recognition, and Dex dashboard authentication.
 Supports linux/amd64 and linux/arm64.
 
 ## Publishing
@@ -117,6 +117,11 @@ Configure `dashboard.oauth.dex` in your Hermes configuration to activate it.
 For a confidential Dex client, supply `HERMES_DEX_CLIENT_SECRET` at runtime.
 
 Whisper model files are downloaded on first use and are not bundled in the image.
+
+Bot Screen uses the upstream `-desktop` base (TigerVNC/Xfce). The image
+also includes the Linux `cua-driver` from the matching upstream PM lock,
+verified by SHA-256. Screen startup and Computer Use remain runtime opt-ins;
+this image does not bundle Blender or expose a VNC port.
 
 ## Building locally
 

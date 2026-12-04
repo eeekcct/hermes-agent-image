@@ -16,7 +16,7 @@ rm -f /opt/hermes/manifest.json
     --out /opt/hermes/.venv \
     --no-install-project --sealed --record-selection \
     --extra all --extra messaging --extra otlp --extra anthropic --extra bedrock \
-    --extra azure-identity --extra matrix --extra google-chat --extra fal \
+    --extra azure-identity --extra matrix --extra matrix-e2ee --extra google-chat --extra fal \
     --extra documents --extra edge-tts --extra stt-whisper
 
 # Recreate the same payload manifest and launchers as the upstream Dockerfile.

@@ -43,3 +43,18 @@ discover_plugins()
 assert get_provider("dex") is not None, "Bundled Dex auth provider did not register"
 print("Bundled Dex dashboard auth: OK")
 PY
+
+# CI bypasses the container entrypoint; give the runtime user a private XDG directory.
+export XDG_RUNTIME_DIR="$(mktemp -d)"
+trap 'hermes computer-use screen stop || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
+cua-driver --version
+hermes computer-use screen start
+python - <<'PY'
+from pathlib import Path
+from bots.desktop.runtime import status
+
+screen = status()
+assert screen.running and screen.display, "Bot Screen did not start"
+assert screen.socket and Path(screen.socket).is_socket(), "No Bot Screen RFB socket"
+print(f"Bot Screen and private RFB socket: OK ({screen.display})")
+PY
