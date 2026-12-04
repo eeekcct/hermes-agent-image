@@ -119,8 +119,8 @@ For a confidential Dex client, supply `HERMES_DEX_CLIENT_SECRET` at runtime.
 Whisper model files are downloaded on first use and are not bundled in the image.
 
 Bot Screen uses the upstream `-desktop` base (TigerVNC/Xfce). The image
-also includes the Linux `cua-driver` from the matching upstream PM lock,
-verified by SHA-256. Screen startup and Computer Use remain runtime opt-ins;
+also stages the Linux `cua-driver` from upstream's PM lock in `/opt/hermes/tools`,
+outside the `/opt/data` volume. Screen startup and Computer Use remain runtime opt-ins;
 this image does not bundle Blender or expose a VNC port.
 
 ## Building locally

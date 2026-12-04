@@ -47,6 +47,17 @@ PY
 # CI bypasses the container entrypoint; give the runtime user a private XDG directory.
 export XDG_RUNTIME_DIR="$(mktemp -d)"
 trap 'hermes computer-use screen stop || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
+python - <<'PY'
+from pathlib import Path
+from pm import installed_package
+from tools.computer_use.cua_backend_driver import resolve_cua_driver_cmd
+
+driver = installed_package("cua-driver")
+assert driver and driver.binary, "PM did not find cua-driver"
+assert driver.binary.resolve().is_relative_to(Path("/opt/hermes/tools"))
+assert resolve_cua_driver_cmd() == str(driver.binary), "Hermes did not select the PM driver"
+print(f"Image-owned PM driver: OK ({driver.binary})")
+PY
 hermes computer-use status
 hermes computer-use screen start
 python - <<'PY'
