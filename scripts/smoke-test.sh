@@ -47,7 +47,7 @@ PY
 # CI bypasses the container entrypoint; give the runtime user a private XDG directory.
 export XDG_RUNTIME_DIR="$(mktemp -d)"
 trap 'hermes computer-use screen stop || true; rm -rf "$XDG_RUNTIME_DIR"' EXIT
-cua-driver --version
+hermes computer-use status
 hermes computer-use screen start
 python - <<'PY'
 from pathlib import Path

@@ -65,6 +65,9 @@ RUN set -eu; \
     install -m 0755 "$tmp/cua-driver" /usr/local/bin/cua-driver; \
     cua-driver --version
 
+# Hermes otherwise looks only in its managed package store, not on PATH.
+ENV HERMES_CUA_DRIVER_CMD=/usr/local/bin/cua-driver
+
 COPY --chmod=0755 scripts/build-dependencies.sh /usr/local/libexec/build-hermes-dependencies
 COPY --from=dex-auth-source /src/src/hermes_dex_auth_plugin/ /opt/hermes/plugins/dashboard_auth/dex-auth/
 COPY --from=dex-auth-source /src/plugin.yaml /opt/hermes/plugins/dashboard_auth/dex-auth/plugin.yaml
