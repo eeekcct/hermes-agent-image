@@ -38,6 +38,66 @@ image = bpy.data.images.load(scene.render.filepath)
 assert tuple(image.size) == (64, 64)
 print("Headless Blender: generated, reopened, and rendered a test scene")
 '
+export BLENDER_USER_RESOURCES="$work/blender-user"
+blender --background --online-mode --command extension install-file \
+  /opt/blender-mcp/mcp-1.0.3.zip --repo user_default --enable
+python - <<'PY'
+import asyncio
+import os
+import socket
+import subprocess
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+
+async def verify():
+    with socket.socket() as sock:
+        sock.bind(('127.0.0.1', 0))
+        port = sock.getsockname()[1]
+    env = dict(os.environ, BLENDER_MCP_HOST='127.0.0.1', BLENDER_MCP_PORT=str(port))
+    with open('bridge.log', 'w+') as log:
+        bridge = subprocess.Popen(
+            ['blender', '--background', '--disable-autoexec', '--threads', '2',
+             '--online-mode', 'smoke.blend', '--command', 'blender_mcp', '--port', str(port)],
+            stdout=log, stderr=subprocess.STDOUT,
+        )
+        try:
+            async with asyncio.timeout(45):
+                while True:
+                    if bridge.poll() is not None:
+                        raise RuntimeError(f'Blender bridge exited: {bridge.returncode}')
+                    try:
+                        _, writer = await asyncio.open_connection('127.0.0.1', port)
+                    except ConnectionRefusedError:
+                        await asyncio.sleep(0.2)
+                        continue
+                    writer.close()
+                    await writer.wait_closed()
+                    break
+                server = StdioServerParameters(command='blender-mcp', args=['--transport', 'stdio'], env=env)
+                async with stdio_client(server) as (reader, writer):
+                    async with ClientSession(reader, writer) as session:
+                        await session.initialize()
+                        result = await session.call_tool('get_objects_summary', {})
+                        assert not result.isError and 'SmokeGeometry' in result.model_dump_json(), result
+                print('Blender Lab MCP: read test geometry through the loopback bridge')
+        except BaseException:
+            log.seek(0)
+            print(log.read())
+            raise
+        finally:
+            if bridge.poll() is None:
+                bridge.terminate()
+                try:
+                    bridge.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    bridge.kill()
+                    bridge.wait()
+
+
+asyncio.run(verify())
+PY
 )
 python - <<'PY'
 from ctypes.util import find_library

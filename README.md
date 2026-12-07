@@ -130,11 +130,48 @@ also stages the Linux `cua-driver` from upstream's PM lock in `/opt/hermes/tools
 outside the `/opt/data` volume. Screen startup and Computer Use remain runtime opt-ins;
 this image does not expose a VNC port.
 
-Blender is installed from Debian on both architectures. For script-driven
+Blender is pinned to the upstream Linux 5.3.0 build on amd64 and Debian
+testing's 5.2.3 package on arm64 (no upstream Linux arm64 5.3 binary).
+The arm64 build temporarily enables Debian testing to resolve the pinned
+Blender package and dependencies; do not use this image as a stable Debian base.
+For script-driven
 model generation and rendering, use `blender --background --factory-startup
 --disable-autoexec --python-exit-code 1 --python /path/to/build.py` inside the
 container. No display, Bot Screen, or MCP server is necessary. CI tests scene
 creation, save/reopen, and a small CPU render as the runtime user.
+
+### Blender Lab MCP (opt-in)
+
+The image includes the pinned Blender Lab 1.0.3 server and extension ZIP.
+The gateway does not start Blender or enable the tools by default. In a trusted
+profile, install the extension once as the runtime user, then start a session:
+
+```sh
+blender --background --online-mode --command extension install-file \
+  /opt/blender-mcp/mcp-1.0.3.zip --repo user_default --enable
+blender --background --online-mode --command blender_mcp --port 9876
+```
+
+Add to the profile's Hermes config (GitOps values for a managed deployment):
+
+```yaml
+mcp_servers:
+  blender:
+    command: /usr/local/bin/blender-mcp
+    args: [--transport, stdio]
+    env:
+      BLENDER_MCP_HOST: 127.0.0.1
+      BLENDER_MCP_PORT: "9876"
+    sampling:
+      enabled: false
+```
+
+Use the same private Blender user directory for both Blender commands. For
+example, set `BLENDER_USER_RESOURCES` to a dedicated directory on the data
+volume. Keep the bridge on loopback and never publish port 9876: the MCP tools
+can execute Python as the Blender user. Do not enable this on an untrusted or
+shared profile. The CI fixture calls `get_objects_summary` against a real
+headless test scene; a headless session does not provide viewport screenshots.
 
 ## Building locally
 
