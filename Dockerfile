@@ -12,13 +12,15 @@ USER root
 WORKDIR /opt/hermes
 
 ARG TARGETARCH
+ARG BLENDER_VERSION=4.3.2+dfsg-2
 ARG GH_AMD64_VERSION=v2.103.3
 ARG GH_AMD64_SHA256=4c806978ffce1cec70853302a56d70ac6da4f19bae7adca4e1a8ab00633dd91d
 ARG GH_ARM64_VERSION=v2.103.3
 ARG GH_ARM64_SHA256=ee32df2323c8847f5fac6cb6b4b69ca75828e9329a8f22f677021f7b3306ce63
 
 RUN apt-get -o Acquire::Retries=3 update \
- && apt-get -o Acquire::Retries=3 install -y --no-install-recommends libopus0 libxi6 \
+ && apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+      "blender=${BLENDER_VERSION}" libopus0 libxi6 \
  && rm -rf /var/lib/apt/lists/*
 
 # Use GitHub's release binary rather than a third-party CLI image.
@@ -58,7 +60,7 @@ RUN /usr/local/libexec/build-hermes-dependencies
 
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.source="https://github.com/eeekcct/hermes-agent-image" \
-      org.opencontainers.image.description="Hermes Agent with Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper STT and Dex dashboard authentication" \
+      org.opencontainers.image.description="Hermes Agent with Blender, Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper STT and Dex dashboard authentication" \
       org.opencontainers.image.revision="${VCS_REF}"
 
 # Keep the upstream root entrypoint: it prepares the volume and drops privileges
