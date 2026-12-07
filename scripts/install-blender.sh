@@ -30,7 +30,9 @@ case "$1" in
     cat > /usr/local/bin/blender <<'EOF'
 #!/bin/sh
 unset PYTHONPATH
-export PYTHONHOME=/usr
+unset PYTHONHOME
+export BLENDER_SYSTEM_PYTHON=/usr
+export PATH="/usr/bin:$PATH"
 exec /usr/bin/blender "$@"
 EOF
     chmod 0755 /usr/local/bin/blender
