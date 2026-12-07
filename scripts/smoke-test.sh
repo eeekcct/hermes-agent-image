@@ -4,6 +4,41 @@ set -eu
 mkdir -p "$HERMES_HOME"
 gh --version
 hermes --version
+(
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+unset DISPLAY WAYLAND_DISPLAY
+cd "$work"
+blender --version
+blender --background --factory-startup --disable-autoexec --threads 2 \
+  --python-exit-code 1 --python-expr '
+import bpy
+from pathlib import Path
+bpy.ops.mesh.primitive_cube_add(size=1)
+bpy.context.object.name = "SmokeGeometry"
+bpy.ops.wm.save_as_mainfile(filepath=str(Path("smoke.blend").resolve()))
+'
+blender --background --factory-startup --disable-autoexec --threads 2 \
+  smoke.blend --python-exit-code 1 --python-expr '
+from pathlib import Path
+import bpy
+obj = bpy.data.objects["SmokeGeometry"]
+assert len(obj.data.vertices) == 8 and tuple(obj.dimensions) == (1.0, 1.0, 1.0)
+scene = bpy.context.scene
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 1
+scene.cycles.use_denoising = False
+scene.render.resolution_x = scene.render.resolution_y = 64
+scene.render.resolution_percentage = 100
+scene.render.image_settings.file_format = "PNG"
+scene.render.filepath = str(Path("smoke.png").resolve())
+bpy.ops.render.render(write_still=True)
+image = bpy.data.images.load(scene.render.filepath)
+assert tuple(image.size) == (64, 64)
+print("Headless Blender: generated, reopened, and rendered a test scene")
+'
+)
 python - <<'PY'
 from ctypes.util import find_library
 import edge_tts

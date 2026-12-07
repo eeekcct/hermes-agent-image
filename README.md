@@ -1,6 +1,6 @@
 # hermes-agent-image
 
-A Hermes Agent container image with Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper speech recognition, and Dex dashboard authentication.
+A Hermes Agent container image with Blender, Bot Screen, GitHub CLI, Opus, Edge TTS, local Whisper speech recognition, and Dex dashboard authentication.
 Supports linux/amd64 and linux/arm64.
 
 ## Publishing
@@ -128,7 +128,13 @@ Whisper model files are downloaded on first use and are not bundled in the image
 Bot Screen uses the upstream `-desktop` base (TigerVNC/Xfce). The image
 also stages the Linux `cua-driver` from upstream's PM lock in `/opt/hermes/tools`,
 outside the `/opt/data` volume. Screen startup and Computer Use remain runtime opt-ins;
-this image does not bundle Blender or expose a VNC port.
+this image does not expose a VNC port.
+
+Blender is installed from Debian on both architectures. For script-driven
+model generation and rendering, use `blender --background --factory-startup
+--disable-autoexec --python-exit-code 1 --python /path/to/build.py` inside the
+container. No display, Bot Screen, or MCP server is necessary. CI tests scene
+creation, save/reopen, and a small CPU render as the runtime user.
 
 ## Building locally
 
