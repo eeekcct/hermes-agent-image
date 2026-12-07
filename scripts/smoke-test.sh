@@ -80,7 +80,7 @@ async def verify():
                     async with ClientSession(reader, writer) as session:
                         await session.initialize()
                         result = await session.call_tool('get_objects_summary', {})
-                        assert not result.isError and 'SmokeGeometry' in result.model_dump_json(), result
+                        assert not result.is_error and 'SmokeGeometry' in result.model_dump_json(), result
                 print('Blender Lab MCP: read test geometry through the loopback bridge')
         except BaseException:
             log.seek(0)

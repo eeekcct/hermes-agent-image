@@ -23,9 +23,19 @@ case "$1" in
     printf '%s\n' 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] https://deb.debian.org/debian forky main' > "$source_list"
     apt-get -o Acquire::Retries=3 update
     apt-get -o Acquire::Retries=3 install -y --no-install-recommends --no-remove \
-      -t forky 'blender=5.2.3+dfsg-1+b1'
+      -t forky 'blender=5.2.3+dfsg-1+b1' python3.14
     rm -f "$source_list"
     rm -rf /var/lib/apt/lists/*
+    # Debian Blender embeds Debian Python, not Hermes's /usr/local Python.
+    cat > /usr/local/bin/blender <<'EOF'
+#!/bin/sh
+unset PYTHONPATH
+export PYTHONHOME=/usr
+exec /usr/bin/blender "$@"
+EOF
+    chmod 0755 /usr/local/bin/blender
+    blender --background --factory-startup --python-exit-code 1 \
+      --python-expr 'import _multiprocessing, sys; assert sys.prefix == "/usr", sys.prefix'
     uv_arch=aarch64
     uv_sha=0fde2c32458c8679c6abfd391a99a3c313527d777859ac2331aa9882bff0aa9e
     ;;
