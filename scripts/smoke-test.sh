@@ -153,8 +153,14 @@ assert not (manifest.parent / "dashboard").exists(), "Do not publish the delegat
 assert (manifest.parent / "skills/model-routing/SKILL.md").is_file(), "Routing skill missing"
 
 discover_plugins()
-assert get_provider("dex") is not None, "Bundled Dex auth provider did not register"
-print("Bundled Dex dashboard auth: OK")
+dex = get_provider("dex")
+assert dex is not None, "Bundled Dex auth provider did not register"
+claims = {"federated_claims": {"connector_id": "github", "user_id": "123"},
+          "email": "allowed@example.invalid", "email_verified": True}
+assert dex._access_policy.allows(claims)
+assert not dex._access_policy.allows(dict(claims, email_verified=False))
+assert not dex._access_policy.allows(dict(claims, federated_claims={"connector_id": "github", "user_id": "999"}))
+print("Bundled Dex dashboard auth and fail-closed allowlist: OK")
 
 config = load_config()["delegation"]
 provider, reason = backend_status(config["backend"])
@@ -167,6 +173,38 @@ for label, model, effort in (("astra", "gpt-6.2-astra", "high"), ("terra", "gpt-
     ), route
 assert provider.route_task({}, config) == {}, "Unrouted tasks should inherit the parent"
 print("Bundled Advanced Delegation: both model routes and parent fallback resolve offline")
+PY
+
+# Verify the exact configuration seams used by the GitOps local inference trial.
+python - <<'PY'
+from hermes_cli.config import get_custom_provider_context_length
+from hermes_cli.model_switch import _load_direct_aliases, direct_alias_runtime_request
+from speech.command_provider import (
+    _resolve_command_provider_config, _get_command_tts_output_format,
+    _is_command_tts_voice_compatible, render_command_template,
+)
+from subprocess import check_output
+
+url = "http://local-llm.local-llm.svc.cluster.local:8080/v1"
+config = {
+    "providers": {"local-llm": {"base_url": url, "api_mode": "chat_completions",
+        "api_key": "local-no-auth", "models": {"qwen3.8-27b": {"context_length": 65536}}}},
+    "model_aliases": {"local-llm": {"provider": "custom", "model": "qwen3.8-27b",
+        "base_url": url, "api_key": "local-no-auth"}},
+    "tts": {"provider": "local-tts", "providers": {"local-tts": {
+        "type": "command", "command": "cat {input_path} > {output_path}",
+        "format": "wav", "voice_compatible": True}}},
+}
+alias = _load_direct_aliases(config)["local-llm"]
+assert (alias.model, alias.base_url) == ("qwen3.8-27b", url)
+assert direct_alias_runtime_request(alias) == ("custom", "local-no-auth")
+assert get_custom_provider_context_length(alias.model, url, config=config) == 65536
+tts = _resolve_command_provider_config("local-tts", config["tts"])
+assert tts and _get_command_tts_output_format(tts) == "wav"
+assert _is_command_tts_voice_compatible(tts)
+assert render_command_template(tts["command"], {"input_path": "/tmp/in file", "output_path": "/tmp/out"}) == "cat '/tmp/in file' > /tmp/out"
+assert "libopus" in check_output(["ffmpeg", "-hide_banner", "-encoders"], text=True)
+print("Local LLM alias/context, command TTS and Opus encoder: OK")
 PY
 
 # CI bypasses the container entrypoint; give the runtime user a private XDG directory.

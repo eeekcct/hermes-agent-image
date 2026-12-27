@@ -3,14 +3,14 @@ FROM scratch AS dex-auth-source
 ADD https://github.com/eeekcct/hermes-dex-auth-plugin.git#b6ddc1e89e3fe15dee8a0f90f9455637080d99d2 /src/
 
 FROM scratch AS advanced-delegation-source
-# Match Hermes v0.23.6's reviewed catalog pin (Advanced Delegation 1.2.0).
-ADD https://github.com/NousResearch/hermes-official-plugins.git#610da681bc9d1ce86b7ce600ace33d3e614d09c9:advanced-delegation /src/
+# Match Hermes v1.1.1's reviewed catalog pin (Advanced Delegation 1.3.0).
+ADD https://github.com/NousResearch/hermes-official-plugins.git#efc918ec5612d89ed4ef1788556b5a130f1c10ae:advanced-delegation /src/
 
 FROM scratch AS blender-lab-source
 # Blender Lab MCP v1.0.3 (the revision pinned by the Nous Blender plugin).
 ADD https://projects.blender.org/lab/blender_mcp.git#2cea8d566dde07fbac28a61d698909d69724e853 /src/
 
-FROM nousresearch/hermes-agent:v0.23.6-desktop@sha256:458f6f0e3f78fb304d26045f8aada75044ccb7475c0245444bfae59b2a1102f9
+FROM nousresearch/hermes-agent:v1.1.1-desktop@sha256:6a57c5cd9211dee988807e9e160fbb2ea1f143079ac568c2abb53e66cfb63cf5
 
 USER root
 WORKDIR /opt/hermes
